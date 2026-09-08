@@ -963,8 +963,6 @@
                     } else {
                         if (currentDifficulty !== 'easy') {
                             focusRadioGroup('element-state');
-                        } else {
-                            btnSave.focus();
                         }
                     }
                 }
@@ -1103,10 +1101,10 @@
                 const userState = ans.state ? ans.state : '입력하지 않음';
                 const userType = ans.type ? ans.type : '입력하지 않음';
                 
-                // 원소 기호 대소문자 엄격 비교
+                // 원소 기호 및 전자 배치 대소문자/띄어쓰기 엄격 비교
                 const isSymCorrect = ans.sym.trim() === elData.sym;
                 const isNameCorrect = ans.name.trim() === elData.name;
-                const isConfigCorrect = ans.config.replace(/\s+/g, '').toLowerCase() === elData.config.replace(/\s+/g, '').toLowerCase();
+                const isConfigCorrect = ans.config.trim() === elData.config;
                 const isWeightCorrect = checkWeightCorrect(ans.weight, elData.weight);
                 const isStateCorrect = ans.state === elData.state;
                 const isTypeCorrect = ans.type === elData.type;
@@ -1308,10 +1306,10 @@
                 const ans = userAnswers[el.num] || { sym: '', name: '', config: '', weight: '', state: '', type: '' };
                 const cell = document.getElementById(`cell-${el.num}`);
                 
-                // 원소 기호 대소문자 엄격 비교
+                // 원소 기호 및 전자 배치 대소문자/띄어쓰기 엄격 비교
                 const isSymCorrect = ans.sym.trim() === el.sym;
                 const isNameCorrect = ans.name.trim() === el.name;
-                const isConfigCorrect = ans.config.replace(/\s+/g, '').toLowerCase() === el.config.replace(/\s+/g, '').toLowerCase();
+                const isConfigCorrect = ans.config.trim() === el.config;
                 const isWeightCorrect = checkWeightCorrect(ans.weight, el.weight);
                 const isStateCorrect = ans.state === el.state;
                 const isTypeCorrect = ans.type === el.type;
