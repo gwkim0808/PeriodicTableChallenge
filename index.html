@@ -26,7 +26,7 @@
             max-width: 950px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             margin-bottom: 20px;
             gap: 10px;
             flex-wrap: wrap;
@@ -37,11 +37,12 @@
             font-size: 22px;
             margin: 0;
             white-space: nowrap;
+            line-height: 33px;
         }
 
         .controls-group {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 12px;
             flex-wrap: wrap;
         }
@@ -53,6 +54,7 @@
             font-size: 14px;
             font-weight: 500;
             color: #374151;
+            height: 33px;
         }
 
         .difficulty-select {
@@ -69,6 +71,13 @@
 
         .difficulty-select:focus {
             border-color: #3b82f6;
+        }
+
+        .action-buttons-column {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
         }
 
         .btn-reset {
@@ -88,6 +97,42 @@
             background-color: #e5e7eb;
         }
 
+        .btn-status-toggle {
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-status-toggle:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-status-toggle.active {
+            background-color: #f0fdfa;
+            border-color: #26A69A;
+        }
+
+        .status-toggle-badge {
+            font-size: 11px;
+            font-weight: 500;
+            color: #9ca3af;
+        }
+
+        .btn-status-toggle.active .status-toggle-badge {
+            color: #26A69A;
+        }
+
         .periodic-table-wrapper {
             width: 100%;
             max-width: 950px;
@@ -101,6 +146,30 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
+            position: relative;
+        }
+
+        .completion-counter-box {
+            position: absolute;
+            top: 4px;
+            left: calc((100% / 18) * 2 + 4px);
+            width: calc((100% / 18) * 10 - 4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .completion-counter-box.visible {
+            display: flex;
         }
 
         .grid-main {
@@ -156,6 +225,14 @@
         .cell.incorrect {
             background-color: rgba(254, 202, 202, 0.7);
             border-color: rgba(239, 68, 68, 0.8);
+        }
+
+        .cell.status-complete {
+            border: 2px solid #26A69A;
+        }
+
+        .cell.status-incomplete {
+            border: 2px solid #FF9800;
         }
 
         /* 원자번호: 좌측 하단 고정 */
@@ -310,6 +387,7 @@
             justify-content: center;
             z-index: 1000;
             backdrop-filter: blur(2px);
+            touch-action: none;
         }
 
         .modal-overlay.active {
@@ -321,8 +399,11 @@
             border-radius: 12px;
             padding: 24px;
             width: 340px;
-            max-height: 90vh;
+            max-height: 85dvh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
             position: relative;
         }
@@ -518,12 +599,18 @@
                     <option value="extreme">Extreme</option>
                 </select>
             </div>
-            <button class="btn-reset" id="btn-reset">Reset</button>
+            <div class="action-buttons-column">
+                <button class="btn-reset" id="btn-reset">Reset</button>
+                <button class="btn-status-toggle" id="btn-status-toggle" type="button">
+                    작성 상태 표시 <span class="status-toggle-badge" id="status-toggle-badge">OFF</span>
+                </button>
+            </div>
         </div>
     </div>
 
     <div class="periodic-table-wrapper">
         <div class="periodic-table-container">
+            <div class="completion-counter-box" id="completion-counter-box">작성 완료: 0 / 118</div>
             <div class="grid-main" id="grid-main"></div>
             <div class="grid-f-block" id="grid-f-block"></div>
         </div>
@@ -549,7 +636,7 @@
 
             <div id="weight-section">
                 <div class="weight-input-container">
-                    <input type="text" class="modal-input" id="input-weight" placeholder="Standard Atomic Weight (e.g. 1.0)" autocomplete="off">
+                    <input type="text" class="modal-input" id="input-weight" placeholder="Atomic Weight (e.g. 1.0)" autocomplete="off">
                     <label class="na-checkbox-label">
                         <input type="checkbox" id="input-weight-na"> N/A
                     </label>
@@ -559,7 +646,7 @@
             <div id="state-section">
                 <div class="option-group-title">물질 상태 (25°C 기준)</div>
                 <div class="modal-radio-group">
-                    <label><input type="radio" name="element-state" value="고체" checked> 고체</label>
+                    <label><input type="radio" name="element-state" value="고체"> 고체</label>
                     <label><input type="radio" name="element-state" value="액체"> 액체</label>
                     <label><input type="radio" name="element-state" value="기체"> 기체</label>
                     <label><input type="radio" name="element-state" value="미지"> 미지</label>
@@ -569,7 +656,7 @@
             <div id="type-section">
                 <div class="option-group-title">화학 계열</div>
                 <div class="modal-radio-group">
-                    <label><input type="radio" name="element-type" value="금속" checked> 금속</label>
+                    <label><input type="radio" name="element-type" value="금속"> 금속</label>
                     <label><input type="radio" name="element-type" value="준금속"> 준금속</label>
                     <label><input type="radio" name="element-type" value="비금속"> 비금속</label>
                     <label><input type="radio" name="element-type" value="미지"> 미지</label>
@@ -608,7 +695,7 @@
             </div>
 
             <div class="read-only-section" id="ro-weight-section">
-                <div class="answer-label">표준 원자량</div>
+                <div class="answer-label">표준 원자량(소수 첫째 자리 반올림)</div>
                 <div>입력한 답: <span id="readonly-user-weight"></span></div>
                 <div>정답: <span id="readonly-correct-weight" class="highlight-correct"></span></div>
             </div>
@@ -761,10 +848,46 @@
         let isFinalSubmitted = false;
         let currentEditingNumber = null;
         let currentDifficulty = 'easy';
+        let isStatusTrackingOn = false;
+
+        const STORAGE_KEY = 'periodic_table_challenge_state_v1';
+
+        function saveStateToLocalStorage() {
+            try {
+                const state = {
+                    userAnswers,
+                    isFinalSubmitted,
+                    currentDifficulty,
+                    isStatusTrackingOn
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                // localStorage 접근 불가 환경 예외 처리
+            }
+        }
+
+        function loadStateFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const state = JSON.parse(raw);
+                if (state && typeof state === 'object') {
+                    userAnswers = state.userAnswers || {};
+                    isFinalSubmitted = Boolean(state.isFinalSubmitted);
+                    currentDifficulty = state.currentDifficulty || 'easy';
+                    isStatusTrackingOn = isFinalSubmitted ? false : Boolean(state.isStatusTrackingOn);
+                }
+            } catch (e) {
+                // 파싱 오류 시 기본 상태 유지
+            }
+        }
 
         const gridMain = document.getElementById('grid-main');
         const gridFBlock = document.getElementById('grid-f-block');
         const difficultySelect = document.getElementById('difficulty-select');
+        const btnStatusToggle = document.getElementById('btn-status-toggle');
+        const statusToggleBadge = document.getElementById('status-toggle-badge');
+        const completionCounterBox = document.getElementById('completion-counter-box');
 
         function initGrid() {
             gridMain.innerHTML = '';
@@ -794,7 +917,90 @@
                 const cell = createCell(elData);
                 gridFBlock.appendChild(cell);
             });
+            updateStatusTrackingUI();
         }
+
+        function isElementComplete(el) {
+            const ans = userAnswers[el.num];
+            if (!ans) return false;
+
+            const hasSym = (ans.sym || '').trim().length > 0;
+            const hasName = (ans.name || '').trim().length > 0;
+            if (!hasSym || !hasName) return false;
+
+            if (currentDifficulty === 'easy') {
+                return true;
+            }
+
+            const hasState = Boolean(ans.state);
+            const hasType = Boolean(ans.type);
+            if (!hasState || !hasType) return false;
+
+            if (currentDifficulty === 'medium') {
+                return true;
+            }
+
+            const hasConfig = (ans.config || '').trim().length > 0;
+            if (!hasConfig) return false;
+
+            if (currentDifficulty === 'hard') {
+                return true;
+            }
+
+            // Extreme: 표준 원자량 검증
+            const weightStr = (ans.weight || '').trim();
+            if (!weightStr) return false;
+
+            if (weightStr.toUpperCase() === 'N/A') {
+                // N/A가 정답으로 인정되는 원소(괄호로 표기된 방사성 원소)일 때만 작성 완료 인정
+                return el.weight.startsWith('(') && el.weight.endsWith(')');
+            }
+
+            return true;
+        }
+
+        function updateStatusTrackingUI() {
+            if (isStatusTrackingOn) {
+                btnStatusToggle.classList.add('active');
+                statusToggleBadge.innerText = 'ON';
+            } else {
+                btnStatusToggle.classList.remove('active');
+                statusToggleBadge.innerText = 'OFF';
+            }
+
+            let completeCount = 0;
+
+            elementsData.forEach(el => {
+                const cell = document.getElementById(`cell-${el.num}`);
+                if (!cell) return;
+
+                cell.classList.remove('status-complete', 'status-incomplete');
+
+                if (isStatusTrackingOn && !isFinalSubmitted) {
+                    if (isElementComplete(el)) {
+                        cell.classList.add('status-complete');
+                        completeCount++;
+                    } else {
+                        cell.classList.add('status-incomplete');
+                    }
+                }
+            });
+
+            if (isStatusTrackingOn && !isFinalSubmitted) {
+                const incompleteCount = 118 - completeCount;
+                completionCounterBox.innerText = `작성 완료: ${completeCount} / 118 · 미작성: ${incompleteCount}`;
+                completionCounterBox.classList.add('visible');
+            } else {
+                completionCounterBox.classList.remove('visible');
+            }
+        }
+
+        btnStatusToggle.addEventListener('click', () => {
+            if (isFinalSubmitted) return;
+            isStatusTrackingOn = !isStatusTrackingOn;
+            updateStatusTrackingUI();
+            saveStateToLocalStorage();
+        });
 
         function createCell(elData) {
             const cell = document.createElement('div');
@@ -854,10 +1060,70 @@
         const roStateSection = document.getElementById('ro-state-section');
         const roTypeSection = document.getElementById('ro-type-section');
 
+        function renderCellContent(num) {
+            const ans = userAnswers[num] || { sym: '', name: '', config: '', weight: '', state: '', type: '' };
+            document.getElementById(`sym-${num}`).innerText = ans.sym || '';
+            document.getElementById(`name-${num}`).innerText = ans.name || '';
+
+            const metaListContainer = document.getElementById(`meta-list-${num}`);
+            metaListContainer.innerHTML = '';
+
+            const addMetaItem = (text, isConfig = false) => {
+                if (text) {
+                    const item = document.createElement('span');
+                    item.className = 'element-meta-item';
+                    if (isConfig) {
+                        item.classList.add('item-config');
+                        if (text.length > 13) {
+                            item.classList.add('item-config-long');
+                        }
+                    }
+                    item.innerText = text;
+                    metaListContainer.appendChild(item);
+                }
+            };
+
+            if (currentDifficulty === 'extreme') {
+                addMetaItem(ans.weight);
+            }
+            if (currentDifficulty === 'hard' || currentDifficulty === 'extreme') {
+                addMetaItem(ans.config, true);
+            }
+            if (currentDifficulty !== 'easy') {
+                addMetaItem(ans.state);
+                addMetaItem(ans.type);
+            }
+        }
+
+        function handleDifficultyChange() {
+            isFinalSubmitted = false;
+            currentEditingNumber = null;
+
+            elementsData.forEach(el => {
+                const cell = document.getElementById(`cell-${el.num}`);
+                if (cell) {
+                    cell.classList.remove('correct', 'incorrect', 'status-complete', 'status-incomplete');
+                }
+                renderCellContent(el.num);
+            });
+
+            document.getElementById('score-current').innerText = '0';
+
+            const submitBtn = document.getElementById('btn-final-submit');
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+            updateStatusTrackingUI();
+        }
+
         difficultySelect.addEventListener('change', (e) => {
             currentDifficulty = e.target.value;
             document.body.className = `mode-${currentDifficulty}`;
-            resetAllState();
+            if (isFinalSubmitted) {
+                resetAllState();
+            } else {
+                handleDifficultyChange();
+                saveStateToLocalStorage();
+            }
         });
 
         // 입력 필터링
@@ -1044,26 +1310,85 @@
         allInputs.forEach(input => {
             input.addEventListener('blur', () => {
                 setTimeout(() => {
-                    window.scrollTo(document.documentElement.scrollLeft, document.documentElement.scrollTop);
+                    if (document.body.style.position !== 'fixed') {
+                        window.scrollTo(document.documentElement.scrollLeft, document.documentElement.scrollTop);
+                    }
                 }, 10);
             });
         });
 
-        // 모달 열림 시 배경 스크롤 차단 함수
+        // 모달 열림 시 외부 배경 스크롤(세로/가로 모두)을 완전히 고정하고 모달 내부 스크롤만 허용
+        let lockedScrollY = 0;
+        let modalTouchStartY = 0;
+
+        function handleModalTouchStart(e) {
+            const modalContent = e.target.closest('.modal-content');
+            if (modalContent && e.touches.length === 1) {
+                modalTouchStartY = e.touches[0].clientY;
+            }
+        }
+
         function preventScroll(e) {
-            e.preventDefault();
+            const modalContent = e.target.closest('.modal-content');
+            if (!modalContent) {
+                e.preventDefault();
+                return;
+            }
+            // 모달 내부 콘텐츠가 스크롤이 필요 없는 경우 차단
+            if (modalContent.scrollHeight <= modalContent.clientHeight) {
+                e.preventDefault();
+                return;
+            }
+            // 터치 스크롤이 상단/하단 끝에 도달했을 때 바깥 배경으로 스크롤이 전파(chaining)되는 현상 방지
+            if (e.type === 'touchmove' && e.touches.length === 1) {
+                const currentY = e.touches[0].clientY;
+                const deltaY = currentY - modalTouchStartY;
+                const isAtTop = modalContent.scrollTop <= 0;
+                const isAtBottom = modalContent.scrollTop + modalContent.clientHeight >= modalContent.scrollHeight - 1;
+
+                if ((isAtTop && deltaY > 0) || (isAtBottom && deltaY < 0)) {
+                    e.preventDefault();
+                }
+            }
         }
 
         function disableBackgroundScroll() {
+            if (document.body.style.position === 'fixed') return;
+            lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            document.body.style.position = 'fixed';
+            document.body.style.top = `-${lockedScrollY}px`;
+            document.body.style.left = '0';
+            document.body.style.right = '0';
+            document.body.style.width = '100%';
             document.body.style.overflow = 'hidden';
+
+            const tableWrapper = document.querySelector('.periodic-table-wrapper');
+            if (tableWrapper) {
+                tableWrapper.style.overflowX = 'hidden';
+            }
+
+            window.addEventListener('touchstart', handleModalTouchStart, { passive: true });
             window.addEventListener('touchmove', preventScroll, { passive: false });
             window.addEventListener('wheel', preventScroll, { passive: false });
         }
 
         function enableBackgroundScroll() {
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.width = '';
             document.body.style.overflow = '';
+
+            const tableWrapper = document.querySelector('.periodic-table-wrapper');
+            if (tableWrapper) {
+                tableWrapper.style.overflowX = '';
+            }
+
+            window.removeEventListener('touchstart', handleModalTouchStart);
             window.removeEventListener('touchmove', preventScroll);
             window.removeEventListener('wheel', preventScroll);
+            window.scrollTo(0, lockedScrollY);
         }
 
         function checkWeightCorrect(userWeightRaw, correctWeightRaw) {
@@ -1074,11 +1399,11 @@
             if (isBracketElement) {
                 if (userStr.toUpperCase() === 'N/A') return true;
                 const correctNumStr = correctStr.replace(/[\(\)]/g, '');
-                const userCleanStr = userStr.replace(/[\(\)]/g, '');
-                if (!isNaN(parseFloat(userCleanStr)) && !isNaN(parseFloat(correctNumStr))) {
-                    return parseFloat(userCleanStr) === parseFloat(correctNumStr);
-                }
-                return false;
+                // 괄호로 감싸져 있거나 순수 정수/소수 형식인지 정규식으로 엄격 검증 (예: (98) 또는 98)
+                const match = userStr.match(/^(?:\((\d+(?:\.\d+)?)\)|(\d+(?:\.\d+)?))$/);
+                if (!match) return false;
+                const extractedNumStr = match[1] || match[2];
+                return extractedNumStr === correctNumStr;
             } else {
                 if (userStr.toUpperCase() === 'N/A') return false;
                 return userStr === correctStr;
@@ -1162,10 +1487,11 @@
                 
                 disableBackgroundScroll();
                 readonlyModal.classList.add('active');
+                readonlyModal.querySelector('.modal-content').scrollTop = 0;
             } else {
                 document.getElementById('modal-title').innerText = `Atomic Number ${num}`;
                 
-                const ans = userAnswers[num] || { sym: '', name: '', config: '', weight: '', state: '고체', type: '금속' };
+                const ans = userAnswers[num] || { sym: '', name: '', config: '', weight: '', state: '', type: '' };
                 inputSymbol.value = ans.sym;
                 inputName.value = ans.name;
                 inputConfig.value = ans.config || '';
@@ -1205,18 +1531,19 @@
 
                 const stateRadios = document.querySelectorAll('input[name="element-state"]');
                 stateRadios.forEach(r => {
-                    r.checked = (r.value === (ans.state || '고체'));
+                    r.checked = (r.value === (ans.state || ''));
                 });
 
                 const typeRadios = document.querySelectorAll('input[name="element-type"]');
                 typeRadios.forEach(r => {
-                    r.checked = (r.value === (ans.type || '금속'));
+                    r.checked = (r.value === (ans.type || ''));
                 });
 
                 modalError.style.display = 'none';
                 
                 disableBackgroundScroll();
                 inputModal.classList.add('active');
+                inputModal.querySelector('.modal-content').scrollTop = 0;
                 inputSymbol.focus();
             }
         }
@@ -1234,73 +1561,65 @@
         btnSave.addEventListener('click', () => {
             const symVal = inputSymbol.value;
             const nameVal = inputName.value;
-            const configVal = inputConfig.value;
-            const weightVal = inputWeightNa.checked ? 'N/A' : inputWeight.value;
-            
-            let selectedState = '';
-            let selectedType = '';
-
-            if (currentDifficulty === 'medium' || currentDifficulty === 'hard' || currentDifficulty === 'extreme') {
-                selectedState = document.querySelector('input[name="element-state"]:checked').value;
-                selectedType = document.querySelector('input[name="element-type"]:checked').value;
-            }
-
             const nameTrimmed = nameVal.trim();
+
             if (nameTrimmed.length > 0 && !/^[가-힣]+$/.test(nameTrimmed)) {
                 modalError.style.display = 'block';
                 return;
+            }
+
+            // 기존 답안을 먼저 불러와 현재 난이도에 없는 항목이 덮어써져 삭제되는 것을 방지
+            const prevAns = userAnswers[currentEditingNumber] || {
+                sym: '',
+                name: '',
+                config: '',
+                weight: '',
+                state: '',
+                type: ''
+            };
+
+            let updatedConfig = prevAns.config;
+            let updatedWeight = prevAns.weight;
+            let updatedState = prevAns.state;
+            let updatedType = prevAns.type;
+
+            if (currentDifficulty === 'hard' || currentDifficulty === 'extreme') {
+                updatedConfig = inputConfig.value;
+            }
+
+            if (currentDifficulty === 'extreme') {
+                updatedWeight = inputWeightNa.checked ? 'N/A' : inputWeight.value;
+            }
+
+            if (currentDifficulty === 'medium' || currentDifficulty === 'hard' || currentDifficulty === 'extreme') {
+                const checkedState = document.querySelector('input[name="element-state"]:checked');
+                const checkedType = document.querySelector('input[name="element-type"]:checked');
+                updatedState = checkedState ? checkedState.value : '';
+                updatedType = checkedType ? checkedType.value : '';
             }
             
             userAnswers[currentEditingNumber] = {
                 sym: symVal,
                 name: nameVal,
-                config: configVal,
-                weight: weightVal,
-                state: selectedState,
-                type: selectedType
+                config: updatedConfig,
+                weight: updatedWeight,
+                state: updatedState,
+                type: updatedType
             };
             
-            document.getElementById(`sym-${currentEditingNumber}`).innerText = symVal;
-            document.getElementById(`name-${currentEditingNumber}`).innerText = nameVal;
+            renderCellContent(currentEditingNumber);
             
-            const metaListContainer = document.getElementById(`meta-list-${currentEditingNumber}`);
-            metaListContainer.innerHTML = ''; 
-
-            const addMetaItem = (text, isConfig = false) => {
-                if (text) {
-                    const item = document.createElement('span');
-                    item.className = 'element-meta-item';
-                    if (isConfig) {
-                        item.classList.add('item-config');
-                        if (text.length > 13) {
-                            item.classList.add('item-config-long');
-                        }
-                    }
-                    item.innerText = text;
-                    metaListContainer.appendChild(item);
-                }
-            };
-
-            if (currentDifficulty === 'extreme') {
-                addMetaItem(weightVal);
-            }
-            if (currentDifficulty === 'hard' || currentDifficulty === 'extreme') {
-                addMetaItem(configVal, true);
-            }
-            if (currentDifficulty !== 'easy') {
-                addMetaItem(selectedState);
-                addMetaItem(selectedType);
-            }
-            
+            updateStatusTrackingUI();
+            saveStateToLocalStorage();
             inputModal.classList.remove('active');
             enableBackgroundScroll();
         });
 
-        document.getElementById('btn-final-submit').addEventListener('click', () => {
-            if (isFinalSubmitted) return;
-            
+        function applyFinalSubmitUI() {
             let correctCount = 0;
             isFinalSubmitted = true;
+            isStatusTrackingOn = false;
+            updateStatusTrackingUI();
             
             elementsData.forEach(el => {
                 const ans = userAnswers[el.num] || { sym: '', name: '', config: '', weight: '', state: '', type: '' };
@@ -1337,6 +1656,12 @@
             document.getElementById('score-current').innerText = correctCount;
             document.getElementById('btn-final-submit').style.opacity = '0.5';
             document.getElementById('btn-final-submit').style.cursor = 'default';
+        }
+
+        document.getElementById('btn-final-submit').addEventListener('click', () => {
+            if (isFinalSubmitted) return;
+            applyFinalSubmitUI();
+            saveStateToLocalStorage();
         });
 
         function resetAllState() {
@@ -1345,7 +1670,7 @@
             currentEditingNumber = null;
 
             document.querySelectorAll('.cell').forEach(cell => {
-                cell.classList.remove('correct', 'incorrect');
+                cell.classList.remove('correct', 'incorrect', 'status-complete', 'status-incomplete');
                 const num = cell.id.split('-')[1];
                 if (num) {
                     document.getElementById(`sym-${num}`).innerText = '';
@@ -1360,9 +1685,30 @@
             const submitBtn = document.getElementById('btn-final-submit');
             submitBtn.style.opacity = '1';
             submitBtn.style.cursor = 'pointer';
+            updateStatusTrackingUI();
+            saveStateToLocalStorage();
         }
 
         document.getElementById('btn-reset').addEventListener('click', resetAllState);
+
+        // 페이지 로드 시 직전 상태 복원
+        function restoreSavedSession() {
+            loadStateFromLocalStorage();
+            difficultySelect.value = currentDifficulty;
+            document.body.className = `mode-${currentDifficulty}`;
+
+            elementsData.forEach(el => {
+                renderCellContent(el.num);
+            });
+
+            if (isFinalSubmitted) {
+                applyFinalSubmitUI();
+            } else {
+                updateStatusTrackingUI();
+            }
+        }
+
+        restoreSavedSession();
 
     </script>
 </body>
