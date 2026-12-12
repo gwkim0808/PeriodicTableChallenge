@@ -1183,6 +1183,16 @@
             }
         }
 
+        function ensureRadioGroupSelected(groupName) {
+            const checkedRadio = document.querySelector(`input[name="${groupName}"]:checked`);
+            if (!checkedRadio) {
+                const firstRadio = document.querySelector(`input[name="${groupName}"]`);
+                if (firstRadio) {
+                    firstRadio.checked = true;
+                }
+            }
+        }
+
         // 현재 난이도와 활성화 상태에 따라 표시된 주관식 입력 필드 배열 반환
         function getActiveInputs() {
             let active = [inputSymbol, inputName];
@@ -1269,9 +1279,12 @@
                     const prevIndex = currentIndex - 1;
                     radios[prevIndex].checked = true;
                     radios[prevIndex].focus();
+                } else {
+                    ensureRadioGroupSelected(groupName);
                 }
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
+                ensureRadioGroupSelected(groupName);
                 if (prevGroupName) {
                     focusRadioGroup(prevGroupName);
                 } else {
@@ -1286,11 +1299,13 @@
                 }
             } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
+                ensureRadioGroupSelected(groupName);
                 if (nextGroupName) {
                     focusRadioGroup(nextGroupName);
                 }
             } else if (e.key === 'Enter') {
                 e.preventDefault();
+                ensureRadioGroupSelected(groupName);
                 if (nextGroupName) {
                     focusRadioGroup(nextGroupName);
                 } else {
