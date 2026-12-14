@@ -135,16 +135,21 @@
             color: #26A69A;
         }
 
+        /* 주기율표 래퍼: 좁은 화면에서 가로/세로 스크롤 지원 */
         .periodic-table-wrapper {
             width: 100%;
             max-width: 950px;
             overflow-x: auto;
+            overflow-y: visible;
+            -webkit-overflow-scrolling: touch;
             padding-bottom: 10px;
+            flex-shrink: 0;
         }
 
         .periodic-table-container {
             width: 100%;
-            min-width: 800px;
+            min-width: 720px;
+            margin: 0 auto;
             display: flex;
             flex-direction: column;
             gap: 15px;
@@ -174,6 +179,7 @@
             display: flex;
         }
 
+        /* 18열 x 7행 그리드 고정으로 주기 간 세로 벌어짐 방지 */
         .grid-main {
             display: grid;
             grid-template-columns: repeat(18, minmax(0, 1fr));
@@ -183,6 +189,7 @@
             width: 100%;
         }
 
+        /* f-블록(란타넘족/악티늄족) 18열 x 2행 그리드 정렬 */
         .grid-f-block {
             display: grid;
             grid-template-columns: repeat(18, minmax(0, 1fr));
@@ -198,6 +205,7 @@
             container-type: inline-size;
             background-color: #f9fafb;
             border: 1px solid #e5e7eb;
+            aspect-ratio: 1 / 1;
             width: 100%;
             height: 100%;
             min-width: 0;
@@ -212,7 +220,7 @@
             user-select: none;
             transition: all 0.15s ease;
             overflow: hidden;
-            padding: 1px; 
+            padding: 1px;
             border-radius: 3px;
         }
 
@@ -263,7 +271,7 @@
             box-sizing: border-box;
             overflow: hidden;
             padding-top: 1cqw;
-            padding-bottom: 7cqw; 
+            padding-bottom: 7cqw;
         }
 
         .element-symbol {
@@ -323,9 +331,36 @@
         body.mode-hard .element-name { font-size: 16cqw; font-weight: 500; letter-spacing: -0.5px; margin-bottom: 1cqw; }
         body.mode-hard .element-meta-item { font-size: 13cqw; font-weight: 500; letter-spacing: -0.5px; line-height: 1.05; }
 
-        /* 난이도 Extreme */
-        body.mode-extreme .element-symbol { font-size: 32cqw; font-weight: 600; margin-bottom: 0.5cqw; }
-        body.mode-extreme .element-name { font-size: 17cqw; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 1cqw; }
+        /* 난이도 Extreme: 6줄 정보가 정사각형 셀 내부에 겹침 없이 읽기 편하게 들어가도록 최적화 */
+        body.mode-extreme .cell-content-wrapper {
+            padding-top: 0.5cqw;
+            padding-bottom: 8.5cqw;
+        }
+        body.mode-extreme .element-symbol {
+            font-size: 27cqw;
+            font-weight: 600;
+            margin-bottom: 0.5cqw;
+        }
+        body.mode-extreme .element-name {
+            font-size: 15cqw;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.6cqw;
+        }
+        body.mode-extreme .element-meta-list {
+            gap: 0.3cqw;
+        }
+        body.mode-extreme .element-meta-item {
+            font-size: 11.8cqw;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            line-height: 1.0;
+        }
+        body.mode-extreme .item-config-long {
+            font-size: 9cqw !important;
+            line-height: 0.94 !important;
+        }
+
         .placeholder-text,
         .empty-cell {
             font-size: 0.7rem;
@@ -336,6 +371,7 @@
             justify-content: center;
             background: none;
             border: none;
+            aspect-ratio: 1 / 1;
             width: 100%;
             height: 100%;
             min-width: 0;
@@ -912,11 +948,13 @@
                         gridMain.appendChild(div);
                     } else {
                         const emptyDiv = document.createElement('div');
+                        emptyDiv.className = 'empty-cell';
                         gridMain.appendChild(emptyDiv);
                     }
                 }
             }
 
+            // f-블록: 각 행마다 좌측 2칸 여백 + 15개 원소 + 우측 1칸 여백 = 총 18열 정확 정렬
             const fBlockElements = elementsData.filter(e => e.block === 'f');
             const lanthanides = fBlockElements.slice(0, 15);
             const actinides = fBlockElements.slice(15, 30);
